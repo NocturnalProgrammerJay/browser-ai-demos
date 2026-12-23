@@ -215,7 +215,7 @@ details>div{white-space:pre-line;max-height:340px;overflow:auto;padding:16px;bor
 .times{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .times button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--main);background:var(--tint);color:var(--dark);font-size:16px;font-weight:700}
 .times button:hover{background:var(--main);color:#fff}
-.compose{display:grid;gap:12px}
+.compose{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .compose p{font-size:16px;text-align:center;min-height:1.5em}
 .tryouts{display:flex;flex-wrap:wrap;gap:8px}
 .tryouts button{min-height:44px;padding:6px 16px;border-radius:22px;border:2px solid #ffffff73;background:#0003;color:#fff;font-size:16px;font-weight:600;text-align:left;line-height:1.25}
@@ -228,7 +228,7 @@ details>div{white-space:pre-line;max-height:340px;overflow:auto;padding:16px;bor
 .reply .mic.on{background:#ffd84a}
 .compose .voice{height:0;opacity:0;transition:height .3s var(--ease),opacity .3s}
 .compose:has(.mic.on) .voice{height:40px;opacity:1}
-.office{display:grid;align-content:start;gap:28px;padding:clamp(20px,2.6vw,34px)}
+.office{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:28px;padding:clamp(20px,2.6vw,34px)}
 .office>div:not(.lead){display:grid;gap:14px}
 .quiet{color:var(--soft);font-size:16px}
 .flow.four{grid-template-columns:repeat(4,minmax(0,1fr))}
