@@ -8,7 +8,7 @@ Two pages for jamarandrade.netlify.app: `/firstaid` and `/trials`.
 
 - `site/` is the whole website. Whisper Tiny and MiniLM run in the visitor's browser from `site/models/`.
 - `site/js/saved.js` holds real ChatGPT answers to the three sample questions, with the date they were saved.
-- `node make-voice.mjs` records the spoken answers with ElevenLabs. It needs `ELEVENLABS_API_KEY` in `.env`, on your computer only.
+- `node make-voice.mjs` records the spoken answers with ElevenLabs. It needs `ELEVENLABS_API_KEY` in `.env`, on your computer only. Run it again after changing any spoken text.
 - After changing the guide in `site/js/guide.js`, run `build-vectors.mjs`, and `make-voice.mjs` if you use recorded voices.
 
 This is a student project, not medical advice.
