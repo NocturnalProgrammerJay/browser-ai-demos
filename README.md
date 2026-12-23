@@ -12,3 +12,7 @@ Two pages for jamarandrade.netlify.app: `/firstaid` and `/trials`.
 - After changing the guide in `site/js/guide.js`, run `build-vectors.mjs`, and `make-voice.mjs` if you use recorded voices.
 
 This is a student project, not medical advice.
+
+## AI Lead Agent
+
+`site/leads.html` lets a visitor answer a sales email in their own words. MiniLM finds the meaning, and plain rules in `site/js/agent.js` read the times and make every booking. Nothing is sent. After changing `MEANINGS`, run `build-vectors.mjs` again.

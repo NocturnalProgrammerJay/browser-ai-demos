@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#03140f">
+<title>AI Lead Agent, by Jamar Andrade</title>
+<meta name="description" content="Reply to an AI sales agent in your own words, and watch it book the meeting.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b7a55'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/leads.js"></script>
+</head>
+<body class="green">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live demo</span>
+    <h1>AI Lead Agent</h1>
+    <p>You’re Maya, a bakery owner. Reply however you like, and the agent works out what you mean.</p>
+  </header>
+
+  <section class="card desk" aria-label="AI Lead Agent">
+    <div class="inbox">
+      <div class="bar"><h2>Maya’s inbox</h2><button type="button" class="link" id="reset">Start over</button></div>
+      <ol class="mails" id="mails" aria-live="polite" tabindex="0" aria-label="Emails"></ol>
+      <div class="compose">
+        <div class="tryouts" role="group" aria-label="Sample replies">
+          <button type="button">Can’t do mornings. Any afternoon next week?</button>
+          <button type="button">How much is this going to cost me?</button>
+          <button type="button">Wait, are you a robot?</button>
+        </div>
+        <form class="reply" id="ask">
+          <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
+          <label class="sr" for="question">Your reply, as Maya</label>
+          <input id="question" maxlength="300" placeholder="Write back as Maya" autocomplete="off" enterkeyhint="send">
+          <button class="pill solid">Send</button>
+        </form>
+        <div class="voice" id="bars" aria-hidden="true"></div>
+        <p role="status" id="status">Type a reply, or tap the microphone</p>
+      </div>
+    </div>
+
+    <div class="office">
+      <div>
+        <h2>How it decides</h2>
+        <ol class="flow four" id="flow">
+          <li><b>Whisper</b><span>Hears you</span><em></em></li>
+          <li><b>MiniLM</b><span>Finds the meaning</span><em></em></li>
+          <li><b>Time reader</b><span>Finds days and times</span><em></em></li>
+          <li><b>Rules</b><span>Choose the next step</span><em></em></li>
+        </ol>
+        <ul class="did" id="did" aria-live="polite"></ul>
+      </div>
+      <div>
+        <h2>The calendar</h2>
+        <p class="quiet">Tap a time to make it busy or free. The agent only offers free ones.</p>
+        <div class="week" id="week"></div>
+      </div>
+      <div class="lead"><div><small>Lead</small><b>Maya, bakery owner</b></div><div><small>Status</small><b id="state">Waiting for a reply</b></div><a class="pill" id="file" download="demo-call.ics" hidden>Add to my calendar</a></div>
+    </div>
+  </section>
+
+  <p class="note">Maya is made up. No real emails are sent and no real meetings are booked. What you type or say stays in your browser.</p>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">What’s inside, then and now</h2>
+    <p>My original agent was a 33-step n8n workflow connected to real accounts. This version lets anyone try the same conversation safely.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>Original</span><span>This version</span></li>
+      <li><strong>Talk to the lead</strong><div data-when="Original"><b>Gmail</b><span>Sent and read real emails</span></div><div data-when="This version"><b>The inbox above</b><span>You write the replies, by typing or speaking</span></div></li>
+      <li><strong>Understand the reply</strong><div data-when="Original"><b>AI step in n8n</b><span>Sorted replies into four kinds</span></div><div data-when="This version"><b>MiniLM</b><span>Sorts them into 13 kinds, in your browser</span></div></li>
+      <li><strong>Find a time</strong><div data-when="Original"><b>Google Calendar</b><span>Checked for open times and booked the meeting</span></div><div data-when="This version"><b>The calendar above</b><span>Same rules: weekdays at 10, 2 or 4, within seven days</span></div></li>
+      <li><strong>Keep the team updated</strong><div data-when="Original"><b>Google Sheets and Slack</b><span>Updated the lead and told the team</span></div><div data-when="This version"><b>The status line</b><span>Changes with every reply</span></div></li>
+      <li><strong>Connect the steps</strong><div data-when="Original"><b>n8n</b><span>33 steps</span></div><div data-when="This version"><b>Plain JavaScript</b><span>Rules make every booking, so AI can’t invent a time</span></div></li>
+    </ul>
+  </section>
+
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>
