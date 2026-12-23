@@ -20,22 +20,22 @@
   <header>
     <span class="live"><i></i>Live demo</span>
     <h1>Canine Companion</h1>
-    <p>Find a dog park or a vet close by, or ask a question about your dog.</p>
-    <div class="sides" role="group" aria-label="Choose what to do"><button type="button" id="nearby" aria-pressed="true">Nearby</button><button type="button" id="asking" aria-pressed="false">Ask</button></div>
+    <p>Ask a question about your dog, or find a dog park or vet close by.</p>
+    <div class="sides" role="group" aria-label="Choose what to do"><button type="button" id="asking" aria-pressed="true">Ask</button><button type="button" id="nearby" aria-pressed="false">Nearby</button></div>
   </header>
 
   <div class="work">
     <div class="finder">
       <form class="reply" id="ask">
         <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
-        <label class="sr" for="question">Where are you?</label>
-        <input id="question" type="text" maxlength="200" placeholder="City, address or ZIP" autocomplete="off" enterkeyhint="search">
-        <button class="pill solid" id="go">Find</button>
+        <label class="sr" for="question">Your question</label>
+        <input id="question" type="text" maxlength="200" placeholder="Can my dog eat grapes?" autocomplete="off" enterkeyhint="search">
+        <button class="pill solid" id="go">Ask</button>
       </form>
       <div class="voice" id="bars" aria-hidden="true"></div>
-      <p role="status" id="status">Type a place, or tap the microphone and say it</p>
-      <div class="tries" id="picks-near"><button type="button" id="me">Use my location</button><button type="button" data-say="Boca Raton">Boca Raton</button><button type="button" data-say="Miami">Miami</button><button type="button" data-say="Austin">Austin</button><button type="button" data-say="Chicago">Chicago</button></div>
-      <div class="tries" id="picks-ask" hidden><button type="button" data-say="Can my dog eat grapes?">Can my dog eat grapes?</button><button type="button" data-say="My dog cries when I leave">My dog cries when I leave</button><button type="button" data-say="How do I know if my dog is too hot?">How do I know if my dog is too hot?</button></div>
+      <p role="status" id="status">Type a question, or tap the microphone and say it</p>
+      <div class="tries" id="picks-near" hidden><button type="button" id="me">Use my location</button><button type="button" data-say="Boca Raton">Boca Raton</button><button type="button" data-say="Miami">Miami</button><button type="button" data-say="Austin">Austin</button><button type="button" data-say="Chicago">Chicago</button></div>
+      <div class="tries" id="picks-ask"><button type="button" data-say="Can my dog eat grapes?">Can my dog eat grapes?</button><button type="button" data-say="My dog cries when I leave">My dog cries when I leave</button><button type="button" data-say="How do I know if my dog is too hot?">How do I know if my dog is too hot?</button></div>
     </div>
 
     <section id="near" aria-label="Places nearby" hidden>
@@ -45,14 +45,14 @@
     <section id="answers" aria-label="Answer" hidden></section>
   </div>
 
-  <p class="note">This isn’t veterinary advice. Places come live from OpenStreetMap, so call ahead to check. Your search or location goes to the map services, and your questions stay in your browser.</p>
+  <p class="note">This isn’t veterinary advice. Places are a U.S. list from OpenStreetMap, saved December 23, 2026, so call ahead to check. Your questions and voice stay in your browser. The map and photos load from outside services, which can see the area you view.</p>
 
   <section class="card built" aria-labelledby="built">
     <h2 id="built">From iPhone to any phone</h2>
     <p>The original was an iPhone app for dog owners. This version keeps the map and the questions, and adds vets.</p>
     <ul class="parts">
       <li class="top" aria-hidden="true"><span>Job</span><span>2024 original</span><span>This version</span></li>
-      <li><strong>Find places</strong><div data-when="2024 original"><b>Apple MapKit</b><span>Dog parks near an address</span></div><div data-when="This version"><b>OpenStreetMap</b><span>Dog parks and vets, updated by volunteers</span></div></li>
+      <li><strong>Find places</strong><div data-when="2024 original"><b>Apple MapKit</b><span>Dog parks near an address</span></div><div data-when="This version"><b>OpenStreetMap</b><span>Dog parks and vets across the U.S.</span></div></li>
       <li><strong>Show the place</strong><div data-when="2024 original"><b>Purple paw prints</b><span>Tap one for its address</span></div><div data-when="This version"><b>Paw prints and a photo</b><span>Pictures from above, by the U.S. Geological Survey</span></div></li>
       <li><strong>Answer questions</strong><div data-when="2024 original"><b>Flask, OpenAI and Pinecone</b><span>GPT wrote answers from saved articles</span></div><div data-when="This version"><b>MiniLM in your browser</b><span>Finds the right note and links its source</span></div></li>
       <li><strong>Take your question</strong><div data-when="2024 original"><b>Keyboard</b><span>Type into a chat screen</span></div><div data-when="This version"><b>Typing or Whisper</b><span>Your browser writes down what you say</span></div></li>

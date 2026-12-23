@@ -29,4 +29,6 @@ export function answer(vector, VECTORS) {
   if (top === null || high < .5) return [];
   return ranked.filter(([id, s]) => id && s > .5 && s > high - .08).slice(0, 2).map(([id]) => NOTES.find((n) => n.id === id));
 }
+// Signs a dog should be seen by a vet, not just read about
+export const unwell = (text) => /\b(sick|ill|hurt|injur\w*|limp\w*|cough\w*|vomit\w*|throw\w* up|threw up|diarrh\w*|bleed\w*|blood\w*|seizure\w*|lethargic|weak|collaps\w*|faint\w*|swollen|swelling|rash|infect\w*|wound\w*|broken|chok\w*|bloat\w*|trouble breathing|can.?t breathe|(not|won.?t|stopped|isn.?t) (eat|drink|walk|mov)\w*|in pain|emergency|surgery|vaccin\w*|shots?|vet|heat ?stroke)\b/i.test(text);
 export const swallowed = (text) => /\b(ate|eaten|swallow\w*|drank|licked|poison\w*|toxic)\b/i.test(text);

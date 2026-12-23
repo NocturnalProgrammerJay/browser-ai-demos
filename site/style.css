@@ -538,7 +538,11 @@ div.view svg{width:56px;fill:currentColor}
 #answers .card{display:grid;gap:10px;padding:clamp(22px,3vw,34px);font-size:20px}
 #answers h3{font-size:24px;font-weight:800;line-height:1.2}
 #answers article a{color:var(--main);font-weight:700;text-underline-offset:4px;min-height:44px;display:flex;align-items:center}
-#answers>.pill{justify-self:start}
+#answers .pill{justify-self:start}
+#answers .help p{color:var(--soft)}
+#answers .place{max-width:680px}
+#answers .place h3{font-size:20px}
+#answers .place p{font-size:16px}
 .urgent{padding:18px 22px;border-radius:16px;background:#ffd84a;color:#33102a;font-weight:700}
 .urgent a{color:inherit;white-space:nowrap}
 @media (max-width:900px){.spots{grid-template-columns:minmax(0,1fr);height:auto}#map{height:340px;scroll-margin-top:96px}#places{overflow:visible}}

@@ -17,7 +17,39 @@ export function readSearch(text) {
   return { kind, place: here ? '' : place.trim(), here };
 }
 
-export const query = ({ lat, lon }) => `[out:json][timeout:20];(nwr[leisure=dog_park](around:${RADIUS},${lat},${lon});nwr[amenity=veterinary](around:${RADIUS},${lat},${lon}););out center tags 300;`;
+/* Cities and ZIP codes */
+const STATES = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC District of Columbia,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming,PR Puerto Rico'.split(',').map((s) => [s.slice(0, 2), s.slice(3)]));
+export const clean = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\bsaint\b/g, 'st').replace(/\bfort\b/g, 'ft').replace(/\bmount\b/g, 'mt').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Which city or ZIP code someone means, best guess first: "777 Glades Rd, Boca Raton FL" gives [{ city: 'boca raton', state: 'FL' }, …] */
+export function readPlace(text) {
+  const zip = text.match(/\b(\d{5})(-\d{4})?\s*$/);
+  if (zip) return [{ zip: zip[1] }];
+  const guesses = [], add = (city, state) => { if (/^[a-z]/.test(city)) guesses.push({ city, state }); };
+  const words = clean(text.replace(/,?\s*(usa|u\.s\.a?\.?|united states)\s*$/i, '').replace(/\bD\.\s?C\.?/i, 'DC')).split(' ');
+  const split = (list) => {
+    const whole = list.join(' '), hit = Object.entries(STATES).flatMap(([code, name]) => [[code.toLowerCase(), code], [clean(name), code]]).filter(([end]) => whole.endsWith(` ${end}`)).sort((a, b) => b[0].length - a[0].length)[0];
+    return hit && [whole.slice(0, -hit[0].length - 1), hit[1]];
+  };
+  // The whole text first. A street address then drops words from the left until a city is found.
+  for (let i = 0; i < (/^\d/.test(words[0]) ? Math.min(words.length, 9) : 1); i++) { const rest = words.slice(i), s = split(rest); add(rest.join(' ')); if (s) add(...s); }
+  return guesses;
+}
+export async function findPlace(text, load) {
+  for (const g of readPlace(text)) {
+    if (g.zip) { const row = ((await load(`zips/${g.zip.slice(0, 2)}`)) ?? []).find((r) => r[0] === g.zip); return row ? { lat: row[1], lon: row[2], label: g.zip } : null; }
+    const row = ((await load(`cities/${g.city[0]}`)) ?? []).find((r) => clean(r[0]) === g.city && (!g.state || r[1] === g.state));
+    if (row) return { lat: row[2], lon: row[3], label: `${row[0]}, ${STATES[row[1]] ?? row[1]}` };
+  }
+  return null;
+}
+
+/* The list is cut into map squares, one degree each, so a visitor only downloads the ones around them */
+export const tile = (lat, lon) => `${Math.floor(lat)}_${Math.floor(lon)}`;
+export function tilesAround({ lat, lon }) {
+  const a = RADIUS / 111000, b = a / Math.cos(lat * RAD);
+  return [...new Set([[-a, -b], [-a, b], [a, -b], [a, b]].map(([y, x]) => tile(lat + y, lon + x)))];
+}
+export const nearby = (places, spot) => places.map((p) => ({ ...p, away: miles(spot, p) })).filter((p) => p.away <= RADIUS / 1609.34).sort((a, b) => a.away - b.away);
 
 const link = (url) => { try { const u = new URL(/^https?:/i.test(url) ? url : `https://${url}`); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; } };
 const DAYS = { Mo: 'Mon', Tu: 'Tue', We: 'Wed', Th: 'Thu', Fr: 'Fri', Sa: 'Sat', Su: 'Sun' };
@@ -35,8 +67,8 @@ export function hours(text = '') {
   return lines;
 }
 
-/** Turns raw map data into a list, nearest first. Leaves out parks only residents or members can use. */
-export function readPlaces(elements, from) {
+/** Turns raw map data into a tidy list. Leaves out parks only residents or members can use. */
+export function readPlaces(elements) {
   const seen = [];
   return elements.map((e) => {
     const t = e.tags ?? {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
@@ -46,12 +78,12 @@ export function readPlaces(elements, from) {
     if (kind === 'vet' && !t.name) return null;
     const street = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
     return {
-      id: `${e.type ?? 'n'}${e.id}`, kind, lat, lon, name: t.name ?? 'Dog park', away: miles(from, { lat, lon }),
+      id: `${e.type ?? 'n'}${e.id}`, kind, lat, lon, name: t.name ?? 'Dog park',
       address: t['addr:street'] ? [street, t['addr:city']].filter(Boolean).join(', ') : '',
       phone: (t.phone ?? t['contact:phone'] ?? '').split(';')[0].trim(), site: link(t.website ?? t['contact:website'] ?? ''),
       hours: hours(t.opening_hours), emergency: kind === 'vet' && (t.emergency === 'yes' || /emergency|24.?h/i.test(t.name)),
     };
-  }).filter(Boolean).sort((a, b) => a.away - b.away)
+  }).filter(Boolean)
     .filter((p) => { const copy = seen.some((o) => o.name === p.name && o.kind === p.kind && miles(o, p) < .12); seen.push(p); return !copy; });
 }
 
