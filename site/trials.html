@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040b1c">
+<title>Clinical Trial Matching, by Jamar Andrade</title>
+<meta name="description" content="Search real clinical trials that are recruiting right now.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/trials.js"></script>
+</head>
+<body class="blue">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live data from ClinicalTrials.gov</span>
+    <h1>Clinical Trial Matching</h1>
+    <p>Watch every study that’s recruiting shrink to the few that might fit.</p>
+  </header>
+
+  <section class="card" aria-label="Clinical trial search">
+    <form class="form" id="form">
+      <h2>Who needs a trial?</h2>
+      <div class="say">
+        <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
+        <div>
+          <b>Say it in one sentence</b>
+          <p role="status" id="status">“I’m a 45 year old man with type 2 diabetes in Miami.”</p>
+          <div class="voice" id="bars" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="fields">
+        <label>Age<input id="age" type="number" inputmode="numeric" min="0" max="120" placeholder="45"></label>
+        <label>Sex<select id="sex"><option value="">Any</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+        <label class="wide">Condition<input id="condition" required maxlength="120" placeholder="Type 2 diabetes" autocomplete="off"></label>
+        <label class="wide">City<input id="place" maxlength="80" placeholder="Miami, or Portland, OR" autocomplete="off"></label>
+        <button class="pill solid wide" id="go">Find trials</button>
+      </div>
+      <div class="tries" role="group" aria-label="Made-up examples"><span>Made-up examples:</span>
+        <button type="button" class="pill" data-p='{"age":45,"sex":"MALE","condition":"Type 2 diabetes","place":"Miami"}'>Sam, 45, diabetes</button>
+        <button type="button" class="pill" data-p='{"age":34,"sex":"FEMALE","condition":"Asthma","place":"Boston"}'>Rosa, 34, asthma</button>
+        <button type="button" class="pill" data-p='{"age":67,"sex":"FEMALE","condition":"Breast cancer","place":"Houston"}'>Lee, 67, breast cancer</button>
+      </div>
+    </form>
+
+    <div class="sky" id="sky">
+      <ol id="steps">
+        <li><b>–</b>Recruiting now</li><li><b>–</b><span>About the condition</span></li><li><b>–</b><span>Near the city</span></li><li><b>–</b>Fit age and sex</li>
+      </ol>
+      <div class="dust" id="dust" aria-hidden="true"></div>
+      <small>The numbers are live. The dots are just for show.</small>
+    </div>
+    <div class="found" id="found" hidden></div>
+  </section>
+
+  <p class="note">This is a student project, not medical advice. It can’t tell you whether you qualify. Only the study team can, so talk to your doctor first. Your age and sex stay in your browser. The condition and city are sent to ClinicalTrials.gov to search.</p>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">How it works, then and now</h2>
+    <p>The original is a Discord bot I built in 2025 with Jhansy Harshitha Vankayalapati. This version uses the same steps on live data.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2025 original</span><span>This version</span></li>
+      <li><strong>Ask</strong><div data-when="2025 original"><b>Input agent on Discord</b><span>Asked one question at a time</span></div><div data-when="This version"><b>One spoken sentence</b><span>Whisper Tiny hears it in your browser</span></div></li>
+      <li><strong>Search</strong><div data-when="2025 original"><b>Query agent and a saved database</b><span>Python, SQLite and ClinicalTrials.gov</span></div><div data-when="This version"><b>ClinicalTrials.gov, live</b><span>Only studies that are recruiting today</span></div></li>
+      <li><strong>Match</strong><div data-when="2025 original"><b>Matching agent</b><span>Compared the wording of each study</span></div><div data-when="This version"><b>Rules you can see</b><span>Condition, city, age and sex, shown on every card</span></div></li>
+      <li><strong>Protect</strong><div data-when="2025 original"><b>Compliance agent</b><span>Encrypted saved results</span></div><div data-when="This version"><b>Nothing is saved</b><span>Close the tab and it’s gone</span></div></li>
+    </ul>
+  </section>
+
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>

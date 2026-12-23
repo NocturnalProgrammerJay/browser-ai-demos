@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14040a">
+<title>First-Aid Chatbot, by Jamar Andrade</title>
+<meta name="description" content="Ask a first-aid question out loud, and compare the answer with ChatGPT’s.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/firstaid.js"></script>
+</head>
+<body>
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live demo</span>
+    <h1>First-Aid Chatbot</h1>
+    <p>Ask out loud, and see our answer next to ChatGPT’s.</p>
+  </header>
+
+  <section class="card aid" aria-label="First-Aid Chatbot">
+    <div class="speak"><div class="side">
+      <h2>What happened?</h2>
+      <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
+      <div class="voice" id="bars" aria-hidden="true"></div>
+      <p role="status" id="status">Tap the microphone and ask your question</p>
+      <form class="ask" id="ask">
+        <label class="sr" for="question">Your question</label>
+        <input id="question" maxlength="300" placeholder="Or type it here" autocomplete="off" enterkeyhint="send">
+        <button class="pill solid">Ask</button>
+      </form>
+      <div class="asks" role="group" aria-label="Sample questions">
+        <button type="button">I burned my hand on the stove</button>
+        <button type="button">My son has a nosebleed</button>
+        <button type="button">I twisted my ankle</button>
+      </div>
+      <button type="button" class="link" id="sound" aria-pressed="true">Read answers aloud: on</button>
+    </div></div>
+
+    <div class="thread">
+      <ol class="flow" id="flow" aria-label="What the chatbot is doing">
+        <li><b>Whisper</b><span>Hears you</span><em></em></li>
+        <li><b>Safety check</b><span>Spots emergencies</span><em></em></li>
+        <li><b>MiniLM</b><span>Turns words into numbers</span><em></em></li>
+        <li><b>Guide search</b><span>Finds the closest advice</span><em></em></li>
+        <li><b>Voice</b><span>Reads it to you</span><em></em></li>
+      </ol>
+      <div class="empty" id="empty">
+        <h3>Ask about a burn, a cut, a sting or a sprain</h3>
+        <p>Your voice stays on this device. Whisper runs right here in your browser.</p>
+      </div>
+      <div id="out"></div>
+    </div>
+  </section>
+
+  <p class="note">This is a student project, not medical advice. In an emergency, call 911 or your local emergency number.</p>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">What’s inside, then and now</h2>
+    <p>Our 2023 senior project ran on a server with paid services. I rebuilt it so most of it runs in your browser, for free.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2023 original</span><span>This version</span></li>
+      <li><strong>Hear you</strong><div data-when="2023 original"><b>OpenAI Whisper</b><span>Sent the recording to OpenAI</span></div><div data-when="This version"><b>Whisper Tiny</b><span>Runs in your browser, so the recording never leaves</span></div></li>
+      <li><strong>Understand the words</strong><div data-when="2023 original"><b>ClinicalBERT</b><span>Turned medical text into numbers</span></div><div data-when="This version"><b>MiniLM</b><span>Does the same job in a 23 MB download</span></div></li>
+      <li><strong>Remember</strong><div data-when="2023 original"><b>Pinecone</b><span>Stored those numbers in an online database</span></div><div data-when="This version"><b>One small file</b><span>The guide is short, so it loads with the page</span></div></li>
+      <li><strong>Connect the steps</strong><div data-when="2023 original"><b>LangChain</b><span>Looked up the guide and passed it to OpenAI</span></div><div data-when="This version"><b>Plain JavaScript</b><span>Emergencies are checked before any AI runs</span></div></li>
+      <li><strong>Answer</strong><div data-when="2023 original"><b>OpenAI GPT</b><span>Wrote each answer</span></div><div data-when="This version"><b>The guide’s own steps</b><span>AI only picks the section, so it can’t make up advice</span></div></li>
+      <li><strong>Talk and display</strong><div data-when="2023 original"><b>Google voice, Gradio and Docker</b><span>A web app in a container</span></div><div data-when="This version"><b>Your browser</b><span>Uses the voice already on your device</span></div></li>
+    </ul>
+    <p>Built in 2023 with Cesaire Civil, Diego Gama, Charles Bazile and Christopher Rodriguez. Winner of a Senior Project Award at Florida Atlantic University.</p>
+    <p id="credit" hidden>Spoken answers made with <a href="https://elevenlabs.io">ElevenLabs</a>.</p>
+  </section>
+
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>
