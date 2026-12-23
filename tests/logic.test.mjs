@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { urgency, choose, EXAMPLES, GUIDE } from '../site/js/guide.js';
-import { readSentence, readPlace, rank, ageOk, titleOk, nearSite, years } from '../site/js/match.js';
-import compare from '../netlify/functions/compare.mjs';
+import { readSentence, readPlace, rank, ageOk, titleOk, nearSite, years, summarize, phoneFor } from '../site/js/match.js';
+import { savedAnswer, describe } from '../site/js/saved.js';
 
 test('emergencies are recognized', () => {
   for (const q of ['My dad has chest pain', 'he passed out', 'I think she is having a stroke', 'my kid swallowed a battery', 'snake bite', 'he hit his head']) assert.equal(urgency(q), 'call', q);
@@ -40,15 +41,21 @@ test('local open sites come first, in the right state', () => {
   const r = rank([trial({ id: 'far', sites: [site('Boston', 'Massachusetts')] }), trial({ id: 'near', sites: [site('Miami', 'Florida')] })], { age: 40, condition: 'asthma', place: 'Miami' });
   assert.equal(r[0].id, 'near');
 });
-const ask = (body, headers = {}) => compare(new Request('http://x.test/api/compare', { method: 'POST', body: JSON.stringify(body), headers }));
-test('the comparison function refuses bad, unsafe and outside requests', async () => {
-  assert.equal((await ask({})).status, 400);
-  assert.equal((await ask({ question: 'a'.repeat(301) })).status, 400);
-  assert.equal((await ask({ question: 'he has chest pain' })).status, 422);
-  assert.equal((await ask({ question: 'minor burn' }, { origin: 'https://other.example' })).status, 403);
+test('saved ChatGPT answers show only for the sample questions', async () => {
+  const page = await readFile(new URL('../site/firstaid.html', import.meta.url), 'utf8');
+  const samples = [...page.split('class="asks"')[1].split('</div>')[0].matchAll(/<button[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.equal(samples.length, 3);
+  for (const q of samples) { assert.ok(savedAnswer(q), q); assert.ok(savedAnswer(q.toLowerCase() + '.'), q); assert.equal(urgency(q), null, q); }
+  assert.equal(savedAnswer('I cut my finger'), undefined);
 });
-test('without a key it says it is off, and never invents an answer', async () => {
-  delete process.env.OPENAI_API_KEY; delete process.env.COMPARE_PROVIDER;
-  const r = await ask({ question: 'minor burn' });
-  assert.equal(r.status, 503); assert.ok(!('text' in await r.json()));
+test('facts about an answer are counted from its words', () => {
+  assert.deepEqual(describe('Rest. Take ibuprofen or Tylenol. Can you walk?'), { words: 8, medicines: ['ibuprofen', 'Tylenol'], asks: true });
+  assert.deepEqual(describe('Rest and use ice.'), { words: 4, medicines: [], asks: false });
+});
+test('studies say what they test and who to call', () => {
+  const s = summarize({ protocolSection: { designModule: { designInfo: { primaryPurpose: 'TREATMENT' } }, armsInterventionsModule: { interventions: [{ type: 'DRUG', name: 'Drug A' }, { type: 'DRUG', name: 'Placebo' }] }, contactsLocationsModule: { centralContacts: [{ phone: '617-555-0100' }] } } });
+  assert.deepEqual(s.tests, [{ type: 'drug', name: 'Drug A' }]); assert.equal(s.placebo, true); assert.equal(s.goal, 'Treatment');
+  assert.deepEqual(phoneFor(s), { text: '617-555-0100', href: 'tel:6175550100' });
+  assert.equal(phoneFor({ ...s, near: { contacts: [{ phone: '(305) 555-0101', phoneExt: '22' }] } }).text, '(305) 555-0101 ext. 22');
+  assert.equal(phoneFor(summarize({})), null);
 });

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14040a">
 <title>First-Aid Chatbot, by Jamar Andrade</title>
-<meta name="description" content="Ask a first-aid question out loud, and compare the answer with ChatGPT’s.">
+<meta name="description" content="Ask a first-aid question out loud, and see how it compares with ChatGPT.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -19,7 +19,7 @@
   <header>
     <span class="live"><i></i>Live demo</span>
     <h1>First-Aid Chatbot</h1>
-    <p>Ask out loud, and see our answer next to ChatGPT’s.</p>
+    <p>Ask out loud, and get steps from our first-aid guide.</p>
   </header>
 
   <section class="card aid" aria-label="First-Aid Chatbot">
@@ -33,7 +33,8 @@
         <input id="question" maxlength="300" placeholder="Or type it here" autocomplete="off" enterkeyhint="send">
         <button class="pill solid">Ask</button>
       </form>
-      <div class="asks" role="group" aria-label="Sample questions">
+      <p class="hint" id="hint">Try one of these to compare with ChatGPT</p>
+      <div class="asks" role="group" aria-labelledby="hint">
         <button type="button">I burned my hand on the stove</button>
         <button type="button">My son has a nosebleed</button>
         <button type="button">I twisted my ankle</button>

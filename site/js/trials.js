@@ -1,5 +1,5 @@
 import { $, el, setup, wait, show, moving } from './page.js';
-import { search, readSentence, readPlace, plainName, phases, LIMIT } from './match.js';
+import { search, readSentence, readPlace, plainName, phases, phoneFor, LIMIT } from './match.js';
 import { microphone } from './voice.js';
 
 setup([[24, 92, 214], [92, 196, 255], [3, 9, 26]]);
@@ -27,18 +27,27 @@ function countTo(node, to) {
 const ages = (t) => t.minAge && t.maxAge ? `Ages ${t.minAge.replace(/ Years?$/i, '')} to ${t.maxAge.toLowerCase()}` : t.minAge ? `Age ${t.minAge.toLowerCase()} and up` : t.maxAge ? `Up to ${t.maxAge.toLowerCase()}` : 'Any age';
 const where = (s) => [s.facility, s.city, s.state].filter(Boolean).join(', ');
 
+/** 'Drug A (drug), Device B (device) and 2 more' */
+function testing(t) {
+  const some = t.tests.slice(0, 2).map((x) => x.type ? `${x.name} (${x.type})` : x.name), rest = t.tests.length - some.length;
+  return rest > 0 ? `${some.join(', ')} and ${rest} more` : some.join(' and ');
+}
+
 function card(t, person, i) {
+  const phone = phoneFor(t);
   const city = readPlace(person.place).city, phase = phases(t);
   return el('li', { style: `animation-delay:${i % PAGE * 70}ms` },
-    el('div', { class: 'tags' }, el('span', { class: 'good' }, 'Recruiting'), el('span', {}, phase.length ? `Phase ${phase.join('/')}` : 'No phase listed')),
+    el('div', { class: 'tags' }, el('span', { class: 'good' }, 'Recruiting'), el('span', {}, phase.length ? `Phase ${phase.join('/')}` : 'No phase listed'), t.goal && el('span', {}, t.goal)),
     el('h3', {}, t.title),
+    t.tests.length > 0 && el('p', { class: 'tests' }, el('b', {}, 'What’s being studied'), testing(t), t.placebo && el('span', {}, 'Some people may get a placebo or sham instead.')),
     el('ul', { class: 'checks' },
       el('li', { class: t.close === 1 ? '' : 'maybe' }, t.close === 1 ? `About ${person.condition}` : `Related: ${t.conditions.slice(0, 3).join(', ') || 'see the study page'}`),
       city && el('li', { class: t.near ? '' : 'maybe' }, t.near ? where(t.near) : `No open site listed in ${city} itself`),
       el('li', {}, ages(t)),
       el('li', {}, t.sex === 'FEMALE' ? 'Women only' : t.sex === 'MALE' ? 'Men only' : 'Open to any sex')),
     t.criteria && el('details', {}, el('summary', {}, 'Read who can join'), el('div', { tabindex: '0' }, t.criteria)),
-    el('a', { class: 'pill', href: `https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}`, target: '_blank', rel: 'noopener' }, 'See the official study', el('span', { class: 'sr' }, `: ${t.title} (opens in a new tab)`)));
+    el('a', { class: 'pill', href: `https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}`, target: '_blank', rel: 'noopener' }, 'See the official study', el('span', { class: 'sr' }, `: ${t.title} (opens in a new tab)`)),
+    phone && el('p', { class: 'call' }, 'Questions? Call the study team: ', el('a', { href: phone.href }, phone.text)));
 }
 
 function results(person, { matches, counts, checked }) {

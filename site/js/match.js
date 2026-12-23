@@ -1,7 +1,7 @@
 // Trial search and matching against the live ClinicalTrials.gov API. No page code in here, so tests can run it.
 
 const API = 'https://clinicaltrials.gov/api/v2/studies';
-const FIELDS = 'NCTId,BriefTitle,Condition,Phase,LeadSponsorName,EligibilityCriteria,Sex,MinimumAge,MaximumAge,LocationFacility,LocationCity,LocationState,LocationCountry,LocationStatus';
+const FIELDS = 'NCTId,BriefTitle,Condition,Phase,LeadSponsorName,EligibilityCriteria,Sex,MinimumAge,MaximumAge,LocationFacility,LocationCity,LocationState,LocationCountry,LocationStatus,LocationContactPhone,LocationContactPhoneExt,CentralContactPhone,CentralContactPhoneExt,InterventionType,InterventionName,DesignPrimaryPurpose';
 export const LIMIT = 300;
 
 const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
@@ -74,13 +74,27 @@ export function nearSite(t, place) {
 
 export const phases = (t) => t.phases.filter((p) => p !== 'NA').map((p) => p.replace('EARLY_PHASE1', 'Early 1').replace('PHASE', ''));
 
+const KINDS = { DRUG: 'drug', DEVICE: 'device', BIOLOGICAL: 'biologic', PROCEDURE: 'procedure', RADIATION: 'radiation', BEHAVIORAL: 'behavior program', GENETIC: 'genetic treatment', DIETARY_SUPPLEMENT: 'supplement', COMBINATION_PRODUCT: 'combination', DIAGNOSTIC_TEST: 'test' };
+const GOALS = { TREATMENT: 'Treatment', PREVENTION: 'Prevention', DIAGNOSTIC: 'Diagnosis', SCREENING: 'Screening', SUPPORTIVE_CARE: 'Supportive care', HEALTH_SERVICES_RESEARCH: 'Better care' };
+
+/** The number to call about a study: the nearby site's own line first, then the main one */
+export function phoneFor(t) {
+  const c = [...(t.near?.contacts ?? []), ...t.contacts].find((x) => x.phone);
+  if (!c) return null;
+  const ext = c.phoneExt ? String(c.phoneExt) : '';
+  return { text: c.phone + (ext && ` ext. ${ext}`), href: `tel:${c.phone.replace(/[^\d+]/g, '')}${ext && `;ext=${ext.replace(/\D/g, '')}`}` };
+}
+
 export function summarize(study) {
-  const p = study.protocolSection ?? {}, e = p.eligibilityModule ?? {};
+  const p = study.protocolSection ?? {}, e = p.eligibilityModule ?? {}, given = p.armsInterventionsModule?.interventions ?? [];
   return {
     id: p.identificationModule?.nctId ?? '', title: p.identificationModule?.briefTitle ?? '',
     sponsor: p.sponsorCollaboratorsModule?.leadSponsor?.name ?? '', conditions: p.conditionsModule?.conditions ?? [],
     phases: p.designModule?.phases ?? [], criteria: e.eligibilityCriteria ?? '', sex: e.sex ?? 'ALL', minAge: e.minimumAge ?? null, maxAge: e.maximumAge ?? null,
-    sites: p.contactsLocationsModule?.locations ?? [],
+    sites: p.contactsLocationsModule?.locations ?? [], contacts: p.contactsLocationsModule?.centralContacts ?? [],
+    goal: GOALS[p.designModule?.designInfo?.primaryPurpose] ?? '',
+    tests: given.filter((i) => !/^(?:matching |matched |inactive )*(?:placebo|sham)\b/i.test(i.name)).map((i) => ({ type: KINDS[i.type] ?? '', name: i.name })).filter((x, i, all) => all.findIndex((y) => y.name === x.name) === i),
+    placebo: given.some((i) => /\b(?:placebo|sham)\b/i.test(i.name)),
   };
 }
 

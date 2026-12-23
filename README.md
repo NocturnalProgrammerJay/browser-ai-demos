@@ -7,7 +7,7 @@ Two pages for jamarandrade.netlify.app: `/firstaid` and `/trials`.
     node --test tests/
 
 - `site/` is the whole website. Whisper Tiny and MiniLM run in the visitor's browser from `site/models/`.
-- `netlify/functions/compare.mjs` asks ChatGPT the same question. On Netlify, set `OPENAI_API_KEY` as a secret environment variable and set a monthly budget limit at OpenAI. Without a key, the page says the comparison is off.
+- `site/js/saved.js` holds real ChatGPT answers to the three sample questions, with the date they were saved.
 - `node make-voice.mjs` records the spoken answers with ElevenLabs. It needs `ELEVENLABS_API_KEY` in `.env`, on your computer only.
 - After changing the guide in `site/js/guide.js`, run `build-vectors.mjs`, and `make-voice.mjs` if you use recorded voices.
 

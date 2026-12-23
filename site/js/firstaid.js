@@ -1,6 +1,7 @@
 import { $, el, icon, setup, wait, show } from './page.js';
 import { urgency, choose, LINES } from './guide.js';
 import { RECORDED } from './recorded.js';
+import { SAVED_ON, savedAnswer, describe } from './saved.js';
 import { VECTORS } from './vectors.js';
 import { microphone, think, onProgress } from './voice.js';
 
@@ -42,8 +43,11 @@ async function speak(names, mine) {
   speechSynthesis.speak(words);
 }
 
-const facts = (rows) => el('dl', {}, rows.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
-const count = (text) => String(text.trim().split(/\s+/).length);
+/** The same four facts for each answer, so they can be read side by side */
+function facts(text, source) {
+  const d = describe(text);
+  return el('dl', {}, [['Comes from', source], ['Length', `${d.words} words`], ['Names a medicine', d.medicines.join(', ') || 'No'], ['Asks you a question back', d.asks ? 'Yes' : 'No']].map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
+}
 
 function likes(duel) {
   const line = el('p', { role: 'status' }, 'Like one. That’s how our 2023 project compared them.');
@@ -60,37 +64,22 @@ function likes(duel) {
   return line;
 }
 
-function answerCard(match, ms) {
+function answerCard(match) {
   const card = el('article', {}, el('h4', {}, 'Our chatbot', el('small', {}, match ? `From our guide: ${match.title}` : 'Checked our guide')));
-  if (match) card.append(el('ol', {}, match.steps.map((s) => el('li', {}, s))), match.more ? el('p', { class: 'more' }, match.more) : '');
-  else card.append(el('p', { class: 'text' }, 'Our guide doesn’t cover that, so I won’t guess. Please ask a doctor or pharmacist. If it’s urgent, call emergency services.'));
-  const text = match ? [...match.steps, match.more ?? ''].join(' ') : '';
-  card.append(facts([['Answered in', time(ms)], ['Words', match ? count(text) : '–'], ['Shows its source', match ? 'Yes' : 'Nothing to show']]));
+  if (!match) { card.append(el('p', { class: 'text' }, 'Our guide doesn’t cover that, so I won’t guess. Please ask a doctor or pharmacist. If it’s urgent, call emergency services.')); return card; }
+  card.append(el('ol', {}, match.steps.map((s) => el('li', {}, s))), match.more ? el('p', { class: 'more' }, match.more) : '', facts([...match.steps, match.more ?? ''].join(' '), 'Our first-aid guide'));
   return card;
 }
 
-function compareWith(question, duel, mine) {
+function compareWith(text, duel) {
   const bar = el('div', { class: 'versus' });
-  const button = el('button', { type: 'button', class: 'pill solid', onclick: async () => {
-    button.disabled = true;
-    const card = el('article', {}, el('p', { class: 'wait' }, 'Asking the same question…'));
-    duel.classList.remove('one'); duel.lastChild.append(card);
-    const start = performance.now();
-    let data;
-    try {
-      const response = await fetch('/api/compare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question }) });
-      data = await response.json().catch(() => ({}));
-      if (response.status === 429) data = { error: 'That’s a lot of questions. Try again in a minute.' };
-      else if (!response.ok && !data.error) data = { error: 'The live comparison isn’t available right now.' };
-    } catch { data = { error: 'The live comparison isn’t available right now.' }; }
-    if (!mine()) return;
-    if (!data.text) { card.remove(); duel.classList.add('one'); bar.replaceChildren(el('p', { role: 'status' }, data.error)); return; }
-    card.replaceChildren(el('h4', {}, data.name, el('small', {}, data.note)), el('p', { class: 'text' }, data.text), facts([['Answered in', time(performance.now() - start)], ['Words', count(data.text)], ['Shows its source', 'No']]));
+  bar.append(el('button', { type: 'button', class: 'pill solid', onclick: () => {
+    duel.lastChild.append(el('article', {}, el('h4', {}, 'ChatGPT', el('small', {}, `Real answer, saved ${SAVED_ON}`)), el('div', { class: 'lines' }, text.split('\n').map((line) => el('p', {}, line))), facts(text, 'General knowledge')));
+    duel.classList.remove('one');
     duel.querySelector('h3').textContent = 'Which would you trust more?';
     bar.replaceChildren(likes(duel));
     show(duel);
-  } }, 'Compare with ChatGPT');
-  bar.append(button, el('p', {}, 'Sends your question, as text, to the other chatbot.'));
+  } }, 'Compare with ChatGPT'), el('p', {}, `We asked ChatGPT this same question on ${SAVED_ON}.`));
   return bar;
 }
 
@@ -136,9 +125,10 @@ async function answer(question, heardMs) {
   stage(3, 'done', match ? time(took) : 'No match');
 
   if (match) out.append(el('div', { class: 'near' }, el('h3', {}, 'Closest parts of the guide'), el('ul', {}, ranked.map((r, i) => el('li', { class: i ? '' : 'best', style: `animation-delay:${i * 120}ms` }, el('b', {}, r.title), el('span', {}, el('i', { style: `width:${Math.max(4, Math.round(r.score * 100))}%` })), el('em', {}, i ? `${Math.round(r.score * 100)}% close` : 'Best match'))))));
-  const duel = el('section', { class: 'duel one' }, el('h3', {}, match ? 'Here’s what to do' : 'That’s outside our guide'), el('div', {}, answerCard(match, thought.ms + took)));
+  const duel = el('section', { class: 'duel one' }, el('h3', {}, match ? 'Here’s what to do' : 'That’s outside our guide'), el('div', {}, answerCard(match)));
   out.append(duel);
-  if (!danger) out.append(compareWith(question, duel, mine));
+  const saved = !danger && match && savedAnswer(question);
+  if (saved) out.append(compareWith(saved, duel));
   say(danger ? 'Please get help first' : 'Ask another question any time');
   speak([danger && 'call', match ? match.id : 'none'].filter(Boolean), mine);
 }
