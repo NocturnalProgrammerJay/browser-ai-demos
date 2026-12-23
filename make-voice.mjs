@@ -1,7 +1,10 @@
 // Records every spoken line once with ElevenLabs: node make-voice.mjs [voice name]
 // Needs ELEVENLABS_API_KEY in .env. The website only gets the finished sound files, never the key.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { LINES } from './site/js/guide.js';
+import { LINES as GUIDE_LINES } from './site/js/guide.js';
+import { TRIAL_LINES } from './site/js/lines.js';
+import { SAVED_LINES } from './site/js/saved.js';
+const LINES = { ...GUIDE_LINES, ...TRIAL_LINES, ...SAVED_LINES };
 const at = (p) => new URL(p, import.meta.url), api = 'https://api.elevenlabs.io';
 const key = /^ELEVENLABS_API_KEY=(.+)$/m.exec(readFileSync(at('.env'), 'utf8'))?.[1].trim();
 const total = Object.values(LINES).join('').length;
@@ -11,8 +14,11 @@ const get = async (path, init = {}) => {
   if (!r.ok) throw new Error(`ElevenLabs answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return r;
 };
-const voices = (await (await get('/v1/voices')).json()).voices.filter((v) => v.category === 'premade');
-const voice = voices.find((v) => v.name.toLowerCase().startsWith((process.argv[2] ?? 'sarah').toLowerCase())) ?? voices[0];
+let voice = { name: 'Sarah', voice_id: 'EXAVITQu4vr4xnSDxMaL' }; // a standard voice, used when the key can't list voices
+try {
+  const voices = (await (await get('/v1/voices')).json()).voices.filter((v) => v.category === 'premade');
+  voice = voices.find((v) => v.name.toLowerCase().startsWith((process.argv[2] ?? 'sarah').toLowerCase())) ?? voices[0] ?? voice;
+} catch (e) { console.log('Using the standard voice:', e.message.slice(0, 120)); }
 console.log(`Voice: ${voice.name}. ${total} characters.`);
 mkdirSync(at('site/voice/'), { recursive: true });
 const made = [];

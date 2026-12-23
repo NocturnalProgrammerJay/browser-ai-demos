@@ -1,6 +1,8 @@
 import { $, el, setup, wait, show, moving } from './page.js';
 import { search, readSentence, readPlace, plainName, phases, phoneFor, LIMIT } from './match.js';
 import { microphone } from './voice.js';
+import { hush, listenButton } from './speak.js';
+import { TRIAL_LINES } from './lines.js';
 
 setup([[24, 92, 214], [92, 196, 255], [3, 9, 26]]);
 
@@ -67,19 +69,20 @@ function results(person, { matches, counts, checked }) {
   found.replaceChildren(
     el('h2', {}, `${matches.length} ${matches.length === 1 ? 'study' : 'studies'} to look into${city ? ` near ${city}` : ''}`),
     el('p', {}, 'These pass the basics: condition, city, age and sex. Medical history, test results and medicines are not checked.', counts[2] > checked ? ` There were too many to check them all, so these come from the first ${LIMIT}.` : ''),
+    listenButton('trials-found', TRIAL_LINES),
     kinds.length > 2 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Study phase' }, chips) : '', line, list, more);
 }
 
 function nothing(person, counts) {
   const city = readPlace(person.place).city;
   const tip = !counts[1] ? 'Check the spelling, or try a simpler name for the condition.' : !counts[2] ? (/^\d+$/.test(city) ? 'Zip codes rarely work here. Try the city name.' : 'Try a bigger city nearby, or search everywhere.') : 'The studies nearby don’t fit that age or sex.';
-  found.replaceChildren(el('h2', {}, 'No matches this time'), el('p', { role: 'status' }, tip), city && counts[1] ? el('button', { type: 'button', class: 'pill solid', style: 'justify-self:start', onclick: () => { fields.place.value = ''; run(); } }, 'Search everywhere') : '');
+  found.replaceChildren(el('h2', {}, 'No matches this time'), el('p', { role: 'status' }, tip), listenButton('trials-none', TRIAL_LINES), city && counts[1] ? el('button', { type: 'button', class: 'pill solid', style: 'justify-self:start', onclick: () => { fields.place.value = ''; run(); } }, 'Search everywhere') : '');
 }
 
 async function run() {
   const person = { age: fields.age.value === '' ? null : Number(fields.age.value), sex: fields.sex.value, condition: plainName(fields.condition.value), place: fields.place.value.trim() };
   if (!person.condition) return fields.condition.focus();
-  current?.abort();
+  current?.abort(); hush();
   const mine = current = new AbortController();
   found.hidden = true; go.disabled = true; go.textContent = 'Searching…';
   steps.forEach((s) => { s.className = ''; s.firstChild.textContent = '–'; });
@@ -117,7 +120,7 @@ function fill(person) {
 }
 $('#form').onsubmit = (e) => { e.preventDefault(); run(); };
 document.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { fill(JSON.parse(b.dataset.p)); run(); }; });
-microphone({ button: $('#mic'), bars: $('#bars'), say, heard: (text) => {
+microphone({ button: $('#mic'), bars: $('#bars'), say, before: hush, heard: (text) => {
   const person = readSentence(text);
   if (!person.condition) return say(`I heard “${text}” but not a condition. Try again, or type it below.`);
   fill(person);

@@ -195,3 +195,4 @@ details>div{white-space:pre-line;max-height:340px;overflow:auto;padding:16px;bor
 .tests span{color:var(--soft);font-size:15px}
 .call{font-size:16px;color:var(--soft)}
 .call a{color:var(--main);font-weight:700;display:inline-block;padding:6px 0}
+.listen{justify-self:start}

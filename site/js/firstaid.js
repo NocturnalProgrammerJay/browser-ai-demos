@@ -1,7 +1,7 @@
 import { $, el, icon, setup, wait, show } from './page.js';
 import { urgency, choose, LINES } from './guide.js';
-import { RECORDED } from './recorded.js';
-import { SAVED_ON, savedAnswer, describe } from './saved.js';
+import { speak as sayLines, hush, listenButton } from './speak.js';
+import { SAVED_ON, SAVED_LINES, savedAnswer, describe } from './saved.js';
 import { VECTORS } from './vectors.js';
 import { microphone, think, onProgress } from './voice.js';
 
@@ -13,34 +13,10 @@ const say = (text) => { status.textContent = text; };
 const time = (ms) => ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`;
 const stage = (i, state, text = '') => { stages[i].className = state; stages[i].querySelector('em').textContent = text; };
 
-let player = null;
-function hush() { player?.pause(); player = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
-
-/** Says the named lines: the recorded voice when there is one, otherwise the device's own voice */
 async function speak(names, mine) {
-  hush();
   if (!aloud) return stage(4, 'skip', 'Off');
-  if (names.every((n) => RECORDED.includes(n))) {
-    try {
-      for (const name of names) {
-        const sound = player = new Audio(`voice/${name}.mp3`);
-        const ended = new Promise((done, fail) => { sound.onended = () => done(true); sound.onpause = () => sound.ended || done(false); sound.onerror = fail; });
-        await sound.play();
-        if (!mine() || player !== sound) return sound.pause();
-        stage(4, 'now', 'Talking');
-        if (!await ended) return;
-      }
-      return mine() && stage(4, 'done', 'Done');
-    } catch { if (!mine() || !aloud) return; } // fall through to the device's voice
-  }
-  if (!('speechSynthesis' in window)) return stage(4, 'skip', 'Not available');
-  const words = new SpeechSynthesisUtterance(names.map((n) => LINES[n]).join(' ')), voices = speechSynthesis.getVoices();
-  words.lang = 'en-US';
-  words.voice = voices.find((v) => v.localService && v.lang === 'en-US') ?? null; // on-device voices only, when there is one
-  words.onstart = () => mine() && stage(4, 'now', 'Talking');
-  words.onend = () => mine() && stage(4, 'done', 'Done');
-  words.onerror = () => mine() && stage(4, 'skip', 'Stopped');
-  speechSynthesis.speak(words);
+  const end = await sayLines(names, LINES, () => mine() && stage(4, 'now', 'Talking'));
+  if (mine() && aloud) end === 'done' ? stage(4, 'done', 'Done') : stage(4, 'skip', end === 'stopped' ? 'Stopped' : 'Not available');
 }
 
 /** The same four facts for each answer, so they can be read side by side */
@@ -66,15 +42,15 @@ function likes(duel) {
 
 function answerCard(match) {
   const card = el('article', {}, el('h4', {}, 'Our chatbot', el('small', {}, match ? `From our guide: ${match.title}` : 'Checked our guide')));
-  if (!match) { card.append(el('p', { class: 'text' }, 'Our guide doesn’t cover that, so I won’t guess. Please ask a doctor or pharmacist. If it’s urgent, call emergency services.')); return card; }
-  card.append(el('ol', {}, match.steps.map((s) => el('li', {}, s))), match.more ? el('p', { class: 'more' }, match.more) : '', facts([...match.steps, match.more ?? ''].join(' '), 'Our first-aid guide'));
+  if (!match) { card.append(el('p', { class: 'text' }, 'Our guide doesn’t cover that, so I won’t guess. Please ask a doctor or pharmacist. If it’s urgent, call emergency services.'), listenButton('none', LINES, 'our answer')); return card; }
+  card.append(el('ol', {}, match.steps.map((s) => el('li', {}, s))), match.more ? el('p', { class: 'more' }, match.more) : '', facts([...match.steps, match.more ?? ''].join(' '), 'Our first-aid guide'), listenButton(match.id, LINES, 'our answer'));
   return card;
 }
 
-function compareWith(text, duel) {
+function compareWith({ text, line }, duel) {
   const bar = el('div', { class: 'versus' });
   bar.append(el('button', { type: 'button', class: 'pill solid', onclick: () => {
-    duel.lastChild.append(el('article', {}, el('h4', {}, 'ChatGPT', el('small', {}, `Real answer, saved ${SAVED_ON}`)), el('div', { class: 'lines' }, text.split('\n').map((line) => el('p', {}, line))), facts(text, 'General knowledge')));
+    duel.lastChild.append(el('article', {}, el('h4', {}, 'ChatGPT', el('small', {}, `Real answer, saved ${SAVED_ON}`)), el('div', { class: 'lines' }, text.split('\n').map((line) => el('p', {}, line))), facts(text, 'General knowledge'), listenButton(line, SAVED_LINES, 'ChatGPT’s answer')));
     duel.classList.remove('one');
     duel.querySelector('h3').textContent = 'Which would you trust more?';
     bar.replaceChildren(likes(duel));
@@ -138,11 +114,9 @@ document.querySelectorAll('.asks button').forEach((b) => { b.onclick = () => { b
 $('#sound').onclick = (e) => {
   aloud = !aloud;
   e.currentTarget.setAttribute('aria-pressed', aloud); e.currentTarget.textContent = `Read answers aloud: ${aloud ? 'on' : 'off'}`;
-  if (!aloud) hush();
+  if (!aloud) { hush(); if (stages[4].className === 'now') stage(4, 'skip', 'Off'); }
 };
 microphone({ button: $('#mic'), bars: $('#bars'), say, heard: (text, ms) => { box.value = text; answer(text, ms); }, before: () => { turn++; hush(); } });
 // Start the small search model once someone shows interest, so just visiting costs no data
 document.querySelector('.aid').addEventListener('pointerdown', () => think('warm', 'minilm').catch(() => {}), { once: true });
 box.addEventListener('focus', () => think('warm', 'minilm').catch(() => {}), { once: true });
-addEventListener('pagehide', hush);
-if (RECORDED.length) $('#credit').hidden = false;

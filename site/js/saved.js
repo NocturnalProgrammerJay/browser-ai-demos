@@ -28,8 +28,10 @@ Go to the ER for deformity or numbness.
 Can you walk on it?`,
 };
 const key = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const byKey = new Map(Object.entries(ANSWERS).map(([q, a]) => [key(q), a]));
-/** The saved answer, or undefined when this question was never asked */
+const byKey = new Map(Object.entries(ANSWERS).map(([q, text], i) => [key(q), { line: `chatgpt-${i + 1}`, text }]));
+/** The same answers by line name, for reading aloud */
+export const SAVED_LINES = Object.fromEntries([...byKey.values()].map((a) => [a.line, a.text]));
+/** The saved answer and the name of its spoken line, or undefined when this question was never asked */
 export const savedAnswer = (question) => byKey.get(key(question));
 
 const MEDICINES = /\b(ibuprofen|acetaminophen|tylenol|advil|motrin|aspirin|naproxen|aleve|antihistamines?|benadryl|hydrocortisone|antibiotic(?: ointment)?s?|pain relievers?|painkillers?)\b/gi;
