@@ -16,3 +16,7 @@ This is a student project, not medical advice.
 ## AI Lead Agent
 
 `site/leads.html` lets a visitor answer a sales email in their own words. MiniLM finds the meaning, and plain rules in `site/js/agent.js` read the times and make every booking. Nothing is sent. After changing `MEANINGS`, run `build-vectors.mjs` again.
+
+## Netflix Clone
+
+`site/movies.html` shows the live 2023 app's own data. `netlify.toml` passes four of its addresses through, so no key is needed here. Favorites stay in the visitor's browser.

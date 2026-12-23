@@ -4,7 +4,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://clinicaltrials.gov; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://clinicaltrials.gov; img-src 'self' data: https://image.tmdb.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
     Permissions-Policy = "microphone=(self)"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"
@@ -23,3 +23,25 @@
   from = "/"
   to = "/firstaid"
   status = 302
+
+# The movie page reads the live app's own data. Only these four addresses are passed on.
+
+[[redirects]]
+  from = "/api/getMovies"
+  to = "https://wip.d1yltev9l2fyvb.amplifyapp.com/api/getMovies"
+  status = 200
+
+[[redirects]]
+  from = "/api/getMoviesWeek"
+  to = "https://wip.d1yltev9l2fyvb.amplifyapp.com/api/getMoviesWeek"
+  status = 200
+
+[[redirects]]
+  from = "/api/getMoviesAllTime"
+  to = "https://wip.d1yltev9l2fyvb.amplifyapp.com/api/getMoviesAllTime"
+  status = 200
+
+[[redirects]]
+  from = "/api/searchMovies"
+  to = "https://wip.d1yltev9l2fyvb.amplifyapp.com/api/searchMovies"
+  status = 200

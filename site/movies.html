@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0508">
+<title>Netflix Clone, by Jamar Andrade</title>
+<meta name="description" content="Browse what's trending today, search any movie by voice, and save your favorites.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/movies.js"></script>
+</head>
+<body class="cinema">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<section class="stage" id="stage" aria-label="Featured movie">
+  <div class="screen" id="screen" aria-hidden="true"></div>
+  <div class="title">
+    <span class="live"><i></i>Live demo</span>
+    <h1>Netflix Clone</h1>
+    <div class="now" id="now"><p>Loading today’s movies…</p></div>
+  </div>
+</section>
+<main>
+  <section class="finder" aria-label="Find a movie">
+    <form class="reply" id="ask">
+      <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
+      <label class="sr" for="question">Movie title</label>
+      <input id="question" type="search" maxlength="100" placeholder="Search any movie" autocomplete="off" enterkeyhint="search">
+      <button class="pill solid">Search</button>
+    </form>
+    <div class="voice" id="bars" aria-hidden="true"></div>
+    <p role="status" id="status">Type a title, or tap the microphone and say it</p>
+  </section>
+  <div id="rows" class="rows"></div>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">Same data, new screen</h2>
+    <p>Every movie here comes from our live 2023 class project. I rebuilt the screen around it.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2023 original</span><span>This version</span></li>
+      <li><strong>Get the movies</strong><div data-when="2023 original"><b>Next.js on AWS Amplify</b><span>Asks TMDB, a public movie database</span></div><div data-when="This version"><b>The same live service</b><span>So the lists change every day</span></div></li>
+      <li><strong>Search</strong><div data-when="2023 original"><b>Search box</b><span>Finds movies by title</span></div><div data-when="This version"><b>Search box and Whisper</b><span>Say a title, and it’s written down in your browser</span></div></li>
+      <li><strong>Save favorites</strong><div data-when="2023 original"><b>Firebase sign-in and MongoDB</b><span>Needs an account</span></div><div data-when="This version"><b>Your browser</b><span>No account. Your list stays on this device</span></div></li>
+      <li><strong>Show it all</strong><div data-when="2023 original"><b>React and Tailwind</b><span>One list at a time</span></div><div data-when="This version"><b>Plain JavaScript</b><span>Every list at once, with smaller, faster pictures</span></div></li>
+    </ul>
+    <p>Built in 2023 with Colton, Steven and Enrique. <a href="https://wip.d1yltev9l2fyvb.amplifyapp.com/movies">Open the original app</a></p>
+    <p>Movie details and pictures come from <a href="https://www.themoviedb.org">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. It isn’t connected to Netflix, and it doesn’t play movies.</p>
+  </section>
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+<dialog id="details" aria-labelledby="film"></dialog>
+</body>
+</html>
