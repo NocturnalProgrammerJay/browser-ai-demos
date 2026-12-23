@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0620">
+<title>ENTER Pre-Registration, by Jamar Andrade</title>
+<meta name="description" content="Review a made-up teacher’s application and watch the level they’d earn, scored by the rules from our original 2022 server.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/enter.js"></script>
+</head>
+<body class="enter">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live demo</span>
+    <h1>ENTER Pre-Registration</h1>
+    <p>Review a teacher’s application, and watch the level they’d earn change with every answer.</p>
+  </header>
+
+  <section class="card review" aria-label="Application review">
+    <div class="verdict" id="verdict"></div>
+    <div class="sheet">
+      <div class="people" id="people" role="group" aria-label="Choose an applicant"></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+      <form id="form"></form>
+      <div class="turn"><button type="button" class="pill" id="back">Back</button><button type="button" class="pill solid" id="next">Next</button></div>
+    </div>
+  </section>
+
+  <p class="note">Elena, Omar and Grace are made up. This isn’t the official application. Your answers stay in your browser.</p>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">Same score, clearer form</h2>
+    <p>A committee used our form to decide whether an engineering teacher could register, and at what level. This version uses the same scoring rules.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2022 original</span><span>This version</span></li>
+      <li><strong>Ask the questions</strong><div data-when="2022 original"><b>Two long pages</b><span>35 questions, and three came up twice</span></div><div data-when="This version"><b>Six short sections</b><span>27 questions, each asked once</span></div></li>
+      <li><strong>Work out the level</strong><div data-when="2022 original"><b>Node.js on Netlify</b><span>A server scored the form after you sent it</span></div><div data-when="This version"><b>The same rules in your browser</b><span>Checked against the original on 20,000 random reviews</span></div></li>
+      <li><strong>Show the result</strong><div data-when="2022 original"><b>One line at the end</b><span>It gave the level, but not the reason</span></div><div data-when="This version"><b>A live score</b><span>Shows what counted and what would raise it</span></div></li>
+      <li><strong>Add it to a website</strong><div data-when="2022 original"><b>A small script</b><span>Put the form on any page</span></div><div data-when="This version"><b>A page of its own</b><span>Opens right away, on phones too</span></div></li>
+    </ul>
+    <p>Built in 2022 for the ENTER network, which trains engineering teachers, with Charles Bazile and Rodolfo Andrés Rivas Matta. I worked on the form, Charles on the server, and Rodolfo led the project.</p>
+  </section>
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>

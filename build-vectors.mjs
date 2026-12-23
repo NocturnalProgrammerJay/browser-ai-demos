@@ -6,10 +6,11 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { EXAMPLES as QUESTIONS } from './site/js/guide.js';
 import { EXAMPLES as REPLIES } from './site/js/agent.js';
+import { EXAMPLES as DOGS } from './site/js/dog.js';
 const { pipeline, env } = await import(pathToFileURL(createRequire(resolve(process.argv[2] ?? '.') + '/').resolve('@huggingface/transformers').replace(/\.cjs$/, '.mjs')));
 env.allowRemoteModels = false; env.localModelPath = fileURLToPath(new URL('./site/models/', import.meta.url));
 const embed = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' });
-for (const [file, EXAMPLES] of [['vectors.js', QUESTIONS], ['vectors-leads.js', REPLIES]]) {
+for (const [file, EXAMPLES] of [['vectors.js', QUESTIONS], ['vectors-leads.js', REPLIES], ['vectors-dog.js', DOGS]]) {
   const rows = [];
   for (const { text } of EXAMPLES) rows.push((await embed([text], { pooling: 'mean', normalize: true })).tolist()[0]);
   const small = Int8Array.from(rows.flat(), (v) => Math.round(v * 127 * 3)); // values stay under 1/3

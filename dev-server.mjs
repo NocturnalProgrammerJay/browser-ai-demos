@@ -25,4 +25,4 @@ createServer(async (req, res) => {
     const body = await readFile(file);
     res.writeHead(200, { ...headers, 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': body.length }).end(body);
   } catch { if (!res.headersSent) res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); }
-}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/firstaid, /trials, /leads, /movies and /nozama`));
+}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/firstaid, /trials, /leads, /movies, /nozama, /enter and /canine`));

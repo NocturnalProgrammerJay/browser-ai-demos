@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16060f">
+<title>Canine Companion, by Jamar Andrade</title>
+<meta name="description" content="Find nearby dog parks and vets, and get answers about your dog from ASPCA and American Kennel Club articles.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/canine.js"></script>
+</head>
+<body class="dog">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live demo</span>
+    <h1>Canine Companion</h1>
+    <p>Find a dog park or a vet close by, or ask a question about your dog.</p>
+    <div class="sides" role="group" aria-label="Choose what to do"><button type="button" id="nearby" aria-pressed="true">Nearby</button><button type="button" id="asking" aria-pressed="false">Ask</button></div>
+  </header>
+
+  <div class="work">
+    <div class="finder">
+      <form class="reply" id="ask">
+        <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></button>
+        <label class="sr" for="question">Where are you?</label>
+        <input id="question" type="text" maxlength="200" placeholder="City, address or ZIP" autocomplete="off" enterkeyhint="search">
+        <button class="pill solid" id="go">Find</button>
+      </form>
+      <div class="voice" id="bars" aria-hidden="true"></div>
+      <p role="status" id="status">Type a place, or tap the microphone and say it</p>
+      <div class="tries" id="picks-near"><button type="button" id="me">Use my location</button><button type="button" data-say="Boca Raton">Boca Raton</button><button type="button" data-say="Miami">Miami</button><button type="button" data-say="Austin">Austin</button><button type="button" data-say="Chicago">Chicago</button></div>
+      <div class="tries" id="picks-ask" hidden><button type="button" data-say="Can my dog eat grapes?">Can my dog eat grapes?</button><button type="button" data-say="My dog cries when I leave">My dog cries when I leave</button><button type="button" data-say="How do I know if my dog is too hot?">How do I know if my dog is too hot?</button></div>
+    </div>
+
+    <section id="near" aria-label="Places nearby" hidden>
+      <div class="kinds" id="kinds" role="group" aria-label="Show"><button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="park" aria-pressed="false">Dog parks</button><button type="button" data-kind="vet" aria-pressed="false">Vets</button></div>
+      <div class="card spots"><div id="map" role="region" aria-label="Map"></div><ul id="places"></ul></div>
+    </section>
+    <section id="answers" aria-label="Answer" hidden></section>
+  </div>
+
+  <p class="note">This isn’t veterinary advice. Places come live from OpenStreetMap, so call ahead to check. Your search or location goes to the map services, and your questions stay in your browser.</p>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">From iPhone to any phone</h2>
+    <p>The original was an iPhone app for dog owners. This version keeps the map and the questions, and adds vets.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2024 original</span><span>This version</span></li>
+      <li><strong>Find places</strong><div data-when="2024 original"><b>Apple MapKit</b><span>Dog parks near an address</span></div><div data-when="This version"><b>OpenStreetMap</b><span>Dog parks and vets, updated by volunteers</span></div></li>
+      <li><strong>Show the place</strong><div data-when="2024 original"><b>Purple paw prints</b><span>Tap one for its address</span></div><div data-when="This version"><b>Paw prints and a photo</b><span>Pictures from above, by the U.S. Geological Survey</span></div></li>
+      <li><strong>Answer questions</strong><div data-when="2024 original"><b>Flask, OpenAI and Pinecone</b><span>GPT wrote answers from saved articles</span></div><div data-when="This version"><b>MiniLM in your browser</b><span>Finds the right note and links its source</span></div></li>
+      <li><strong>Take your question</strong><div data-when="2024 original"><b>Keyboard</b><span>Type into a chat screen</span></div><div data-when="This version"><b>Typing or Whisper</b><span>Your browser writes down what you say</span></div></li>
+      <li><strong>Keep pet records</strong><div data-when="2024 original"><b>Firebase</b><span>Meals, medicine, vaccines and vet visits</span></div><div data-when="This version"><b>Left out here</b><span>No account needed</span></div></li>
+    </ul>
+    <p>Built in 2024 at Florida Atlantic University with Rawan Alhindi, Paulina DeVito, Jenna Leali and Marty Cheng. I worked on the server side, including the question answering.</p>
+  </section>
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>
