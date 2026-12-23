@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#03050e">
+<title>CPU Scheduler, by Jamar Andrade</title>
+<meta name="description" content="Eight programs race for one processor. Watch who waits and who wins, using real results from a 2022 Python scheduler.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d3122e'/><path d='M12 7h10v12a6 6 0 0 1-12 0h4a2 2 0 0 0 4 0v-8h-6z' fill='white'/></svg>">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/page.js">
+<script type="module" src="js/cpu.js"></script>
+</head>
+<body class="race">
+<canvas id="silk" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a href="https://jamarandrade.netlify.app/">Jamar Andrade</a><a href="https://jamarandrade.netlify.app/#projects">Back to projects</a></nav>
+<main>
+  <header>
+    <span class="live"><i></i>Live demo</span>
+    <h1>CPU Scheduler</h1>
+    <p>Eight programs share one processor. Each car is a program, and it stops whenever it has to wait in line.</p>
+  </header>
+
+  <section class="circuit" aria-label="The race">
+    <div class="rules" id="rules" role="group" aria-label="Pick who goes next"></div>
+    <div class="arena">
+      <div class="hud"><p>Time <b id="time">0 ms</b></p><p role="status" id="news"></p><p>On the processor <b id="busy">Nobody</b></p></div>
+      <div class="road"><canvas id="track" role="img" aria-label="Eight race cars on a night track. The list below gives their positions."></canvas><div id="lamps" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="drive"><button type="button" class="pill solid" id="go">Start the race</button><button type="button" class="pill" id="fast" aria-pressed="false">3x speed</button><label><span class="sr">Moment in the race</span><input type="range" id="time-now" min="0" max="643" value="0"></label></div>
+      <ul class="key"><li><i class="k-run"></i>Long trail: on the processor</li><li><i class="k-disk"></i>Short trail: waiting on disk or network</li><li><i class="k-line"></i>Red lights: stopped in line</li></ul>
+      <ol id="board" aria-label="Positions"></ol>
+    </div>
+    <div class="card result" id="result" hidden></div>
+  </section>
+
+  <p class="note">These are real results from my 2022 Python program, recorded at every millisecond. The eight programs are sample data from class. Nothing you do here is saved.</p>
+
+  <section class="card built" aria-labelledby="best">
+    <h2 id="best">Which rule is best?</h2>
+    <p>It depends on what matters. Shortest job first cuts the waiting, while feedback queues get everyone started sooner.</p>
+    <table id="scores"></table>
+  </section>
+
+  <section class="card built" aria-labelledby="built">
+    <h2 id="built">From a terminal to a race track</h2>
+    <p>The original printed pages of text. This version shows the same run as a race.</p>
+    <ul class="parts">
+      <li class="top" aria-hidden="true"><span>Job</span><span>2022 original</span><span>This version</span></li>
+      <li><strong>Run the rules</strong><div data-when="2022 original"><b>Python</b><span>Three rules, written from scratch</span></div><div data-when="This version"><b>The same Python results</b><span>Recorded at every millisecond</span></div></li>
+      <li><strong>Show a moment</strong><div data-when="2022 original"><b>One snapshot at a time</b><span>You typed a time and read the text</span></div><div data-when="This version"><b>A race you can drag</b><span>Every moment, with positions</span></div></li>
+      <li><strong>Compare the rules</strong><div data-when="2022 original"><b>A printed table</b><span>It swapped two of the total times</span></div><div data-when="This version"><b>A corrected table</b><span>Totals and waiting times rechecked</span></div></li>
+    </ul>
+    <p>Built in 2022 for an operating systems class. <a href="https://github.com/NocturnalProgrammerJay/CPU-Scheduler">See the original code</a></p>
+  </section>
+  <footer><a href="https://jamarandrade.netlify.app/#projects">See my other projects</a><button type="button" id="motion">Turn motion off</button></footer>
+</main>
+</body>
+</html>
