@@ -14,7 +14,7 @@ Also here: [AI Lead Agent](https://jamarandrade-demos.netlify.app/leads), [Canin
 ## How the AI works
 
 ```
-your voice ──> Whisper Tiny ──> text ──> MiniLM ──> closest known meaning ──> plain rules ──> answer
+voice ─> Whisper Tiny ─> text ─> MiniLM ─> closest meaning ─> rules ─> answer
 ```
 
 1. **Hearing:** Whisper Tiny turns speech into text in a background worker, so the page never freezes. See [`brain.js`](site/js/brain.js).
