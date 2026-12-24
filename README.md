@@ -43,7 +43,7 @@ You need Node 20 or newer. There is nothing to install.
 npm start
 ```
 
-Then open http://127.0.0.1:7880/firstaid. To run the 56 tests:
+Then open http://127.0.0.1:7880/firstaid. To run the tests (one is skipped, because it compares scores with the private 2022 ENTER server):
 
 ```bash
 npm test
